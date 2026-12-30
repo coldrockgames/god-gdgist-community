@@ -22,6 +22,7 @@ var _run_button: Button
 func _ready() -> void:
 	confirmed.connect(_on_confirmed)
 	canceled.connect(_on_canceled)
+	about_to_popup.connect(_ensure_syntax_highlighter)
 	dialog_hide_on_ok = false
 	_edit_name.text_changed.connect(_validate_save_button)
 	_edit_name.text_submitted.connect(_on_text_submitted)
@@ -38,6 +39,11 @@ func _ready() -> void:
 	console_close.icon = get_theme_icon("Close", "EditorIcons")
 	get_ok_button().icon = get_theme_icon("Save", "EditorIcons")
 	GdgistFeatureBroker.scan_ui(self)
+
+
+func _ensure_syntax_highlighter() -> void:
+	if _edit_code.syntax_highlighter == null and Engine.is_editor_hint() and ClassDB.can_instantiate(&"GDScriptSyntaxHighlighter"):
+		_edit_code.syntax_highlighter = ClassDB.instantiate(&"GDScriptSyntaxHighlighter") as SyntaxHighlighter
 
 
 func _on_text_submitted(_text:String) -> void:
